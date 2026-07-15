@@ -14,7 +14,7 @@ dependencies = [
   "numpy==1.26.4",
   "pandas==2.2.1",
   "pyarrow==15.0.2",
-  "longport==3.0.23",
+  "longport==3.0.18",
   "psutil==5.9.8",
   "yfinance==0.2.54",
   "pytz==2024.1",
