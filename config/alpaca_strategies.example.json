@@ -1,0 +1,68 @@
+{
+  "strategies": [
+    {
+      "id": "spy-daily-ema",
+      "enabled": true,
+      "asset_class": "stock",
+      "symbol": "SPY",
+      "strategy": "EMA_CROSS",
+      "timeframe": "1day",
+      "feed": "sip",
+      "lookback_bars": 300,
+      "params": {
+        "fast_period": 10,
+        "slow_period": 30
+      },
+      "notional": 1000,
+      "market_open_only": false
+    },
+    {
+      "id": "aapl-paper-call-spread-example",
+      "enabled": false,
+      "asset_class": "option_mleg",
+      "underlying": "AAPL",
+      "strategy": "EMA_CROSS",
+      "timeframe": "1day",
+      "feed": "sip",
+      "params": {
+        "fast_period": 10,
+        "slow_period": 30
+      },
+      "entry_signal": "buy",
+      "exit_signal": "sell",
+      "entry_order": {
+        "qty": 1,
+        "limit_price": 1.00,
+        "legs": [
+          {
+            "symbol": "REPLACE_WITH_CURRENT_OCC_CALL_SYMBOL",
+            "ratio_qty": 1,
+            "position_intent": "buy_to_open"
+          },
+          {
+            "symbol": "REPLACE_WITH_CURRENT_OCC_CALL_SYMBOL",
+            "ratio_qty": 1,
+            "position_intent": "sell_to_open"
+          }
+        ]
+      },
+      "exit_order": {
+        "qty": 1,
+        "limit_price": 1.00,
+        "legs": [
+          {
+            "symbol": "REPLACE_WITH_THE_SAME_OCC_CALL_SYMBOL",
+            "ratio_qty": 1,
+            "position_intent": "sell_to_close"
+          },
+          {
+            "symbol": "REPLACE_WITH_THE_SAME_OCC_CALL_SYMBOL",
+            "ratio_qty": 1,
+            "position_intent": "buy_to_close"
+          }
+        ]
+      },
+      "market_open_only": true
+    }
+  ]
+}
