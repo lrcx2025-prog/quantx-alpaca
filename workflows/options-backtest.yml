@@ -1,0 +1,51 @@
+name: R2 options backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      config_json:
+        description: "Options backtest JSON. Leave blank to use the repository secret."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: options-backtest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY }}
+      R2_SECRET_KEY: ${{ secrets.R2_SECRET_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      OPTIONS_BACKTEST_CONFIG_JSON: ${{ inputs.config_json || secrets.OPTIONS_BACKTEST_CONFIG_JSON }}
+      OPTIONS_USE_SLIM_DATA: "true"
+      OPTIONS_DAY_CACHE_MAX: "1"
+      OPTIONS_CACHE_DIR: ${{ github.workspace }}/.options-cache
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install options dependencies
+        run: pip install --disable-pip-version-check -r requirements-options.txt
+
+      - name: Run options backtest
+        run: python scripts/run_options_backtest_job.py
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: options-backtest-result
+          path: artifacts/options_backtest_result.json
+          retention-days: 30

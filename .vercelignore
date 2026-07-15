@@ -1,0 +1,15 @@
+.git
+.env
+.venv
+__pycache__
+*.pyc
+*.ipynb
+*.xlsx
+HANDOFF*.md
+test_bot_output
+options_cache
+logs
+bots
+trades
+state
+tests

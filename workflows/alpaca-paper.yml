@@ -1,0 +1,47 @@
+name: Alpaca Paper strategy check
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Hourly on US trading weekdays. Change to one time for a daily strategy.
+    # Scheduling can be delayed; this is intentionally not for high-frequency use.
+    - cron: "10 10-15 * * 1-5"
+      timezone: "America/New_York"
+
+concurrency:
+  group: alpaca-paper-strategy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run-once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      ALPACA_STRATEGIES_JSON: ${{ secrets.ALPACA_STRATEGIES_JSON }}
+      ALPACA_PAPER: "true"
+      ALPACA_DATA_FEED: "sip"
+      ALPACA_SIP_REALTIME: "false"
+      # Create this as a GitHub Repository Variable. Keep false until previews pass.
+      ALPACA_EXECUTION_ENABLED: ${{ vars.ALPACA_EXECUTION_ENABLED || 'false' }}
+      ALPACA_MAX_ORDER_NOTIONAL: ${{ vars.ALPACA_MAX_ORDER_NOTIONAL || '10000' }}
+
+    steps:
+      - name: Check out private repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install runtime dependencies
+        run: pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run strategies once
+        run: python -m worker.alpaca_scheduled
